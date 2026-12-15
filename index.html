@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Проверка сертификата — Россия — страна возможностей</title>
+  <style>
+    :root {
+      --rsv-blue: #110f98;
+      --rsv-blue-dark: #0c0a70;
+      --rsv-accent: #2c29d1;
+      --bg-page: #f4f6fb;
+      --text-main: #1c1c1c;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top loading bar for "lagging" effect */
+    #fake-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0;
+      background: linear-gradient(90deg, #3b82f6, #110f98, #6366f1);
+      z-index: 9999;
+      transition: width 3.5s cubic-bezier(0.1, 0.7, 0.1, 1);
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--rsv-blue);
+      cursor: pointer;
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--rsv-blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .logo-title {
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--rsv-blue);
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    .nav-btn {
+      background: #f3f4f6;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    main {
+      flex: 1;
+      max-width: 720px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(17, 15, 152, 0.06);
+      border: 1px solid rgba(17, 15, 152, 0.08);
+      overflow: hidden;
+    }
+
+    .card-top {
+      background: linear-gradient(135deg, #110f98 0%, #1e1bb8 100%);
+      color: #ffffff;
+      padding: 24px 22px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28);
+    }
+
+    .card-top h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-top p {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .card-body {
+      padding: 22px;
+    }
+
+    .status-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .status-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .info-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .info-row {
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .info-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .info-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .info-value.highlight {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--rsv-blue);
+    }
+
+    .info-value.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: #4b5563;
+      word-break: break-all;
+    }
+
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 180px;
+      background: var(--rsv-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 140px;
+      background: #f3f4f6;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1f2937;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 16px 28px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--rsv-blue);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="fake-loader"></div>
+
+  <header>
+    <div class="header-inner">
+      <a class="logo-block fake-link" href="javascript:void(0)">
+        <div class="logo-mark">РСВ</div>
+        <div class="logo-text">
+          <span class="logo-title">Россия — страна возможностей</span>
+          <span class="logo-sub">Президентская платформа</span>
+        </div>
+      </a>
+      <button class="nav-btn fake-link" type="button">Войти</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="card-top">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Реестр документов rsv.ru
+        </div>
+        <h1>Информация о сертификате</h1>
+        <p>Подтверждение прохождения образовательной программы</p>
+      </div>
+
+      <div class="card-body">
+        <div class="status-box">
+          <div class="status-icon">✓</div>
+          <div>Сертификат действителен и подтверждён платформой</div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-row">
+            <div class="info-label">Владелец сертификата</div>
+            <div class="info-value highlight">Козловский Александр Олегович</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Образовательный курс</div>
+            <div class="info-value">Включайся: самоорганизация в действии</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Организатор</div>
+            <div class="info-value">АНО «Россия — страна возможностей» · Мастерская управления «Сенеж»</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Дата прохождения</div>
+            <div class="info-value">10.12.2026</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Идентификатор документа</div>
+            <div class="info-value mono">0622e850-bf86-47ba-88b1-34c99c351098</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary fake-link" type="button">Скачать оригинал PDF</button>
+          <button class="btn-secondary fake-link" type="button">На главную rsv.ru</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    © 2026 АНО «Россия — страна возможностей» · <a class="fake-link" href="javascript:void(0)">rsv.ru</a>
+  </footer>
+
+  <div id="toast" class="toast">Соединение с сервером...</div>
+
+  <script>
+    const loader = document.getElementById('fake-loader');
+    const toast = document.getElementById('toast');
+    let timer = null;
+
+    function triggerLag(e) {
+      e.preventDefault();
+      loader.style.transition = 'none';
+      loader.style.width = '0%';
+      void loader.offsetWidth;
+      loader.style.transition = 'width 4s cubic-bezier(0.1, 0.7, 0.1, 1)';
+      loader.style.width = '78%';
+
+      toast.textContent = 'Загрузка... проверьте подключение к сети';
+      toast.classList.add('show');
+
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        toast.classList.remove('show');
+        loader.style.width = '0%';
+      }, 3200);
+    }
+
+    document.querySelectorAll('.fake-link').forEach(el => {
+      el.addEventListener('click', triggerLag);
+    });
+  </script>
+</body>
+</html>
